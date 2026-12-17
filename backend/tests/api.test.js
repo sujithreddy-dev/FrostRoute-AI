@@ -11,7 +11,7 @@ const root='/simulations/{id}'
 const sample={version:1,category:'Books',priority:'Urgent',destination:'Kufri',warehouseId:'WH-01',deadline:2000}
 async function call(method,path,body={},options={}){
   const event={routeKey:method+' '+path,pathParameters:{id},body:JSON.stringify(body),
-    requestContext:{authorizer:{jwt:{scopes:['frostroute.simulate'],claims:{sub:'guest',iss:'demo'}}}},
+    requestContext:{authorizer:{jwt:{scopes:['frostroute/simulate'],claims:{token_use:'access',client_id:'demo-client',exp:999999,iat:900,sub:'guest',iss:'demo'}}}},
     headers:{'content-type':'application/json','idempotency-key':'test-request-key-'+(++n)},...options}
   const response=await handler(event)
   return {status:response.statusCode,...JSON.parse(response.body)}
@@ -22,7 +22,7 @@ const create=(scenario='standard',options)=>call('POST','/simulations',{scenario
 beforeEach(async()=>{
   n=0;time=1000
   db=new MemoryRepository()
-  handler=api(db,{clock:()=>time})
+  handler=api(db,{issuer:'demo',clientId:'demo-client',clock:()=>time})
   id=(await create()).data.id
 })
 test('public health',async()=>{
@@ -54,7 +54,7 @@ test('package creation and stale versions',async()=>{
 })
 test('JWT context required, separate principals isolated',async()=>{
   assert.equal((await call('GET',root,{}, {requestContext:{}})).status,401)
-  const other={requestContext:{authorizer:{jwt:{scopes:['frostroute.simulate'],claims:{iss:'demo',sub:'other'}}}}}
+  const other={requestContext:{authorizer:{jwt:{scopes:['frostroute/simulate'],claims:{token_use:'access',client_id:'demo-client',exp:999999,iat:900,iss:'demo',sub:'other'}}}}}
   assert.equal((await post('packages',sample,other)).status,404)
   assert.equal((await call('GET',root,{},other)).status,404)
 })
@@ -159,7 +159,7 @@ test('DynamoDB adapter builds one conditional transaction with TTL and paginates
 })
 
 test('missing scope denied even for a valid identity',async()=>{
-  const requestContext={authorizer:{jwt:{claims:{sub:'guest',iss:'demo'},scopes:[]}}}
+  const requestContext={authorizer:{jwt:{claims:{token_use:'access',client_id:'demo-client',exp:999999,iat:900,sub:'guest',iss:'demo'},scopes:[]}}}
   assert.equal((await call('GET',root,{}, {requestContext})).status,403)
 })
 test('oversized allocation fails without changing queue or manifest',async()=>{

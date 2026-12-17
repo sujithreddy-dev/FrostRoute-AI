@@ -1,10 +1,10 @@
-﻿AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: FrostRoute temporary simulation API
 Parameters:
   Name:
     Type: String
-    Default: FrostRoute
+    Default: frostroute-ai-dev
     AllowedPattern: '[A-Za-z0-9_-]{3,48}'
   TableName:
     Type: String
@@ -13,12 +13,6 @@ Parameters:
   AllowedOrigin:
     Type: String
     AllowedPattern: 'https://[a-zA-Z0-9.-]+(:[0-9]+)?|http://localhost:[0-9]+'
-  Issuer:
-    Type: String
-    AllowedPattern: 'https://.+'
-  Audience:
-    Type: String
-    MinLength: 1
   SessionSeconds:
     Type: Number
     Default: 86400
@@ -27,10 +21,13 @@ Parameters:
   Memory:
     Type: Number
     Default: 512
+    MinValue: 256
+    MaxValue: 512
   TimeoutSeconds:
     Type: Number
     Default: 12
-    MaxValue: 28
+    MinValue: 1
+    MaxValue: 12
   LogDays:
     Type: Number
     Default: 7
@@ -38,15 +35,22 @@ Parameters:
   Rate:
     Type: Number
     Default: 2
+    MinValue: 1
+    MaxValue: 2
   Burst:
     Type: Number
     Default: 5
+    MinValue: 1
+    MaxValue: 5
 Resources:
   Sessions:
     Type: AWS::DynamoDB::Table
     Properties:
       TableName: !Ref TableName
       BillingMode: PAY_PER_REQUEST
+      OnDemandThroughput:
+        MaxReadRequestUnits: 100
+        MaxWriteRequestUnits: 100
       AttributeDefinitions:
         - {AttributeName: pk, AttributeType: S}
         - {AttributeName: sk, AttributeType: S}
@@ -63,6 +67,8 @@ Resources:
     Type: AWS::Serverless::HttpApi
     Properties:
       Name: !Ref Name
+      Tags:
+        Project: frostroute-ai-dev
       StageName: '$default'
       DefaultRouteSettings:
         ThrottlingBurstLimit: !Ref Burst
@@ -77,34 +83,74 @@ Resources:
           SessionJwt:
             IdentitySource: '$request.header.Authorization'
             JwtConfiguration:
-              issuer: !Ref Issuer
-              audience: [!Ref Audience]
-            AuthorizationScopes: [frostroute.simulate]
-  ExecutionRole:
-    Type: AWS::IAM::Role
+              issuer: !GetAtt Pool.ProviderURL
+              audience: [!Ref Client]
+            AuthorizationScopes: [frostroute/simulate]
+  Pool:
+    Type: AWS::Cognito::UserPool
     Properties:
-      AssumeRolePolicyDocument:
-        Version: '2012-10-17'
-        Statement:
-          - Effect: Allow
-            Principal: {Service: lambda.amazonaws.com}
-            Action: sts:AssumeRole
+      UserPoolName: !Sub '${Name}-users'
+      UserPoolTier: LITE
+      UserPoolTags:
+        Project: frostroute-ai-dev
+      UsernameAttributes: [email]
+      UsernameConfiguration: {CaseSensitive: false}
+      AdminCreateUserConfig: {AllowAdminCreateUserOnly: true}
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - {Name: admin_only, Priority: 1}
+      MfaConfiguration: 'OFF'
       Policies:
-        - PolicyName: SessionStorage
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Effect: Allow
-                Action: ['dynamodb:GetItem', 'dynamodb:Query', 'dynamodb:PutItem']
-                Resource: !GetAtt Sessions.Arn
-              - Effect: Allow
-                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
-                Resource: !GetAtt Logs.Arn
+        PasswordPolicy:
+          MinimumLength: 14
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 1
+  LoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub 'frostroute-${AWS::AccountId}-dev'
+      UserPoolId: !Ref Pool
+      ManagedLoginVersion: 1
+  Scopes:
+    Type: AWS::Cognito::UserPoolResourceServer
+    Properties:
+      UserPoolId: !Ref Pool
+      Identifier: frostroute
+      Name: FrostRoute
+      Scopes:
+        - ScopeName: simulate
+          ScopeDescription: Manage own delivery simulations
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    DependsOn: Scopes
+    Properties:
+      UserPoolId: !Ref Pool
+      ClientName: !Sub '${Name}-browser'
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO]
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      ExplicitAuthFlows: [ALLOW_REFRESH_TOKEN_AUTH]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, frostroute/simulate]
+      CallbackURLs:
+        - !Sub '${AllowedOrigin}/auth/callback'
+      LogoutURLs:
+        - !Sub '${AllowedOrigin}/'
+      AccessTokenValidity: 10
+      IdTokenValidity: 10
+      RefreshTokenValidity: 1
+      TokenValidityUnits: {AccessToken: minutes, IdToken: minutes, RefreshToken: days}
   Handler:
+    DependsOn: Logs
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub '${Name}-api'
-      Role: !GetAtt ExecutionRole.Arn
+      Role: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/FrostRouteLambdaDev'
       Runtime: nodejs22.x
       CodeUri: ../backend/artifact/
       Handler: index.handler
@@ -112,6 +158,8 @@ Resources:
       Timeout: !Ref TimeoutSeconds
       Environment:
         Variables:
+          COGNITO_ISSUER: !GetAtt Pool.ProviderURL
+          COGNITO_CLIENT_ID: !Ref Client
           TABLE_NAME: !Ref Sessions
           SESSION_TTL_SECONDS: !Ref SessionSeconds
           ALLOWED_ORIGIN: !Ref AllowedOrigin
@@ -196,6 +244,14 @@ Resources:
             Method: GET
             Path: '/simulations/{id}/analytics'
 Outputs:
+  UserPoolId:
+    Value: !Ref Pool
+  ClientId:
+    Value: !Ref Client
+  LoginBaseUrl:
+    Value: !Sub 'https://${LoginDomain}.auth.${AWS::Region}.amazoncognito.com'
+  TokenIssuer:
+    Value: !GetAtt Pool.ProviderURL
   ApiBaseUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
   ApiId:

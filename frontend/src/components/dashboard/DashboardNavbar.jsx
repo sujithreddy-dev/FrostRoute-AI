@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Bell, Menu, X } from 'lucide-react'
 import Brand from '../Brand'
@@ -36,7 +36,9 @@ export default function DashboardNavbar() {
         <span className="demo"><i className="motion-safe:animate-pulse" />Demo Active</span>
         <Clock />
         <button aria-label="Simulation activity" aria-expanded={panel === 'logs'} onClick={() => toggle('logs')}><Bell/></button>
-        <b className="avatar">ZK</b>
+        {import.meta.env.VITE_APP_MODE==='cloud'
+          ? <NavLink to="/cloud" className="avatar" aria-label="Cloud checkpoints">ZK</NavLink>
+          : <b className="avatar">ZK</b>}
         <button className="nav-toggle" aria-label="Menu" onClick={() => toggle('menu')}>{panel === 'menu' ? <X/> : <Menu/>}</button>
       </div>
       {panel === 'logs' && <ActivityFeed />}

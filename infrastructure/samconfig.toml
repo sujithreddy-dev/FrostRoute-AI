@@ -1,7 +1,11 @@
 version = 0.1
 [default.global.parameters]
 region = "ap-south-1"
-stack_name = "frostroute-demo"
+profile = "frostroute-dev"
+stack_name = "frostroute-ai-dev"
+
 [default.deploy.parameters]
 confirm_changeset = true
-capabilities = "CAPABILITY_IAM"
+resolve_s3 = false
+s3_prefix = "frostroute-ai-dev"
+no_execute_changeset = true

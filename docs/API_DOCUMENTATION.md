@@ -1,10 +1,10 @@
-﻿# FrostRoute simulation API
+# FrostRoute simulation API
 
 The base URL is the future ApiBaseUrl stack output. No endpoint is deployed. The local contract tests use HTTP API payload format 2.0 events and injected storage. Run `npm test` inside backend.
 
 ## Request contract
 
-- GET /health is public. Other routes require a bearer access token from the configured issuer for the configured audience with scope `frostroute.simulate` and a distinct subject. The gateway verifies the JWT. Lambda uses gateway-provided claims, never identity fields in the body.
+- GET /health is public. Other routes require a bearer access token from the configured issuer for the configured audience with scope `frostroute/simulate` and a distinct subject. The gateway verifies the JWT. Lambda uses gateway-provided claims, never identity fields in the body.
 - Use application/json objects up to 16 KiB. Send a fresh `Idempotency-Key` of 16–80 letters, digits, underscores or hyphens on every POST or PUT except preview. A UUID is suitable. Reuse the exact key and payload for retries including after timeouts. Reusing a key with changed input returns 409. Creation uses the owner and key to derive a stable ID. Always choose a fresh key for a new simulation.
 - Send the last observed integer `version` in every mutation and preview except creation. A successful write increments the version. On conflict, reload the simulation and regenerate dependent proposals. Never resend stale calculations as authoritative state.
 - Times are seconds since the simulated 09:00 IST shift start. Expiry is Unix epoch seconds. Distances are kilometres. A null ETA indicates an unavailable forecast.

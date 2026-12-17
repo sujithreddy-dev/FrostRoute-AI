@@ -1,12 +1,11 @@
-﻿import { StrictMode, Suspense, lazy } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
-
-
-const Analytics=lazy(()=>import('./pages/Analytics'))
-
 import './index.css'
+
+const Cloud = lazy(() => import('./pages/Cloud'))
+const Analytics = lazy(() => import('./pages/Analytics'))
 
 const Insights = lazy(() => import('./pages/Insights'))
 const Management = lazy(() => import('./pages/Management'))
@@ -30,6 +29,7 @@ createRoot(document.getElementById('root')).render(
           </Suspense>}/>)}
         <Route path="/insights" element={<Suspense fallback={<p>Loading insights…</p>}><Insights /></Suspense>} />
         <Route path="/ai-insights" element={<Navigate to="/insights" replace />} />
+        {['/cloud','/auth/callback'].map(path=><Route key={path} path={path} element={<Suspense fallback={<p>Loading…</p>}><Cloud/></Suspense>}/>)}
         <Route path="/analytics" element={<Suspense fallback={<p>Loading analytics…</p>}><Analytics /></Suspense>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
