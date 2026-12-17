@@ -1,4 +1,5 @@
-﻿import { lazy, Suspense, useEffect, useState } from 'react'
+﻿import OptimizeNotice from '../components/optimization/OptimizeNotice'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { PanelLeft, PanelRight, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useSim } from '../store/simulationStore'
@@ -47,9 +48,10 @@ export default function Simulator() {
         <button aria-pressed={left} onClick={()=>{setLeft(!left);if(innerWidth<=1090)setRight(false)}}><PanelLeft/>Scenarios</button>
         <h1>Winter Simulator</h1>
         <button disabled={!incidents} onClick={resolveAll}><ShieldCheck/>Resolve All Incidents</button>
-        <button onClick={reset}><RotateCcw/>Reset Simulation</button>
+        <button onClick={()=>{if(confirm('Reset all simulation progress?'))reset()}}><RotateCcw/>Reset Simulation</button>
         <button aria-pressed={right} onClick={()=>{setRight(!right);if(innerWidth<=1090)setLeft(false)}}><PanelRight/>Risk analysis</button>
       </div>
+      <OptimizeNotice/>
       <div className="sim-work">
         {left && <aside><DisasterControls/></aside>}
         <section className="map-panel" aria-label="Winter operations map">

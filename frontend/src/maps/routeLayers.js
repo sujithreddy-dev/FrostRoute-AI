@@ -5,18 +5,18 @@ const colors = {
   Breakdown:'#ef4444', 'Closure ahead':'#fb923c', Blocked: '#ef4444', Alternative: '#94a3b8',
 }
 
-function lines({ vehicles, selectedVehicle }) {
+function lines({ vehicles, selectedVehicle },optimization) {
   return { type: 'FeatureCollection', features: vehicles.map(v => ({
     type: 'Feature',
     geometry: { type: 'LineString', coordinates: v.route.coordinates },
-    properties: { color: v.status==='In transit' && v.affected ? '#fbbf24' : colors[v.status], opacity: !selectedVehicle || selectedVehicle === v.id ? 1 : 0.23 },
+    properties: { color: optimization?'#00e5ff':v.status==='In transit' && v.affected ? '#fbbf24' : colors[v.status], opacity: !selectedVehicle || selectedVehicle === v.id ? 1 : 0.23 },
   })).sort((a,b) => a.properties.opacity - b.properties.opacity) }
 }
 
 export const routeLayers = ['casing', 'paths', 'arrows']
 
-export function addRoutes(map) {
-  map.addSource('trips', { type: 'geojson', data: lines(useSim.getState()) })
+export function addRoutes(map,optimization) {
+  map.addSource('trips', { type: 'geojson', data: lines(useSim.getState(),optimization) })
   for (const id of ['casing', 'paths']) {
     map.addLayer({ id, type: 'line', source: 'trips',
       layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -40,7 +40,7 @@ export function addRoutes(map) {
     paint: { 'icon-opacity': ['get', 'opacity'] },
   })
   return useSim.subscribe((s, prev) => {
-    if (s.selectedVehicle !== prev.selectedVehicle || s.vehicles.some((v,i) => v.affected !== prev.vehicles[i].affected || v.status !== prev.vehicles[i].status))
-      map.getSource('trips').setData(lines(s))
+    if (s.routes!==prev.routes || s.selectedVehicle !== prev.selectedVehicle || s.vehicles.some((v,i) => v.affected !== prev.vehicles[i].affected || v.status !== prev.vehicles[i].status))
+      map.getSource('trips').setData(lines(s,optimization))
   })
 }

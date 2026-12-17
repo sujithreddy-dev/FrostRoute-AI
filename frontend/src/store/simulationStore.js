@@ -1,4 +1,8 @@
-﻿import { create } from 'zustand'
+﻿import { allocationActions,allocationDefaults } from './allocation.js'
+import { packageActions } from './packages.js'
+import { routingDefaults, routingActions, synchronize } from './optimization.js'
+import { network, segmentKey } from '../algorithms/roadGraph.js'
+import { create } from 'zustand'
 import { fleet, parcels, warehouses, routes } from '../data/fleet.js'
 import { position } from '../utils/journey.js'
 import { weatherAt, schedule } from '../utils/riskEngine.js'
@@ -11,11 +15,11 @@ function initial() {
   const vehicles = fleet.map(v=>({...v,...position(v,0),warehouse:depots[warehouses.indexOf(v.warehouse)],
     originalEta:v.eta,baseSpeed:v.speed,driven:0,remaining:v.assigned}))
   return recalculate({
-    vehicles, warehouses:depots,routes,selectedVehicle:null,followMode:false,
+    loadingShift:false,...allocationDefaults,...routingDefaults,trackedPackage:null,vehicles, warehouses:depots,routes,selectedVehicle:null,followMode:false,
     packages:parcels.map((p,i)=>schedule(p,vehicles.find(v=>v.id===p.vehicleId),i)),
     simulationTime:0,simulationSpeed:1,isPlaying:true,anchor:performance.now(),
     weather:weatherAt(),activeDisruptions:[],history:[],baseline:null,picking:false,preview:null,
-    sequence:0,toast:null,activityLogs:vehicles.map(v=>({time:0,text:v.id+' departed '+v.warehouse.name})),
+    sequence:0,toast:null,activityLogs:[],
   })
 }
 
@@ -25,7 +29,7 @@ export function elapsed(s,now=performance.now()) {
 
 function notify(s,text,severity='Recovered') {
   const toast = {text,time:s.simulationTime,severity}
-  return {...s,toast,activityLogs:[toast,...s.activityLogs].slice(0,150)}
+  return {...s,toast,activityLogs:[toast,...s.activityLogs]}
 }
 
 function openIncident(s,event,changes={}) {
@@ -56,7 +60,7 @@ function changeWeather(s,intensity,fog=false) {
   const next = openIncident(cleared,event,{weather})
   const changes = next.vehicles.filter((v,i)=>v.remaining && v.effectiveSpeed!==s.vehicles[i].effectiveSpeed)
     .map(v=>({time:s.simulationTime,text:v.id+' adjusted to '+v.effectiveSpeed+' km/h · '+weather.sky}))
-  return {...next,activityLogs:[next.toast,...changes,...next.activityLogs.slice(1)].slice(0,150)}
+  return {...next,activityLogs:[next.toast,...changes,...next.activityLogs.slice(1)]}
 }
 
 function breakdown(s,id) {
@@ -67,24 +71,26 @@ function breakdown(s,id) {
 }
 
 function closeRoad(s,edge) {
-  if (!edge || s.activeDisruptions.some(e=>e.segmentId===edge.segmentId)) return s
+  if (!edge || s.activeDisruptions.some(e=>e.segmentId===edge.segmentId || (edge.roadKey && e.roadKey===edge.roadKey))) return s
   const stops = impact(edge,s.vehicles)
   return openIncident(s,{kind:'closure',reason:'Road closed on '+edge.near+' route',severity:'Critical',
-    coordinates:edge.coordinates,segmentId:edge.segmentId,stops,vehicleIds:stops.map(p=>p.id),
+    coordinates:edge.coordinates,roadKey:edge.roadKey || network.geometry.get(edge.segmentId),segmentId:edge.segmentId,stops,vehicleIds:stops.map(p=>p.id),
     count:stops.reduce((n,p)=>n+p.count,0)}, {preview:null,picking:false})
 }
 
-function rush(s,count) {
+function rush(s,count,challenge=false) {
   if (![10,25,50].includes(count)) return s
   const vehicles = s.vehicles.map(v=>({...v}))
   const records = [...s.packages]
   const ids = new Set()
   for (let i=0;i<count;i++) {
     const v = vehicles[i%vehicles.length]
-    const load = v.driven===0 && v.remaining && !v.broken && v.assigned<v.capacity
+    const load = !challenge && !v.blocked && v.departedAt==null && !v.travelledKm && v.driven===0 && v.remaining && !v.broken && v.assigned<v.capacity
     if (load) { v.assigned++; v.remaining++; ids.add(v.id) }
-    records.push(schedule({id:'GIFT-'+(records.length+1),vehicleId:load?v.id:null,
-      destination:v.destination,status:load?'In transit':'Queued'},v,i,s.simulationTime,true))
+    const gift=schedule({id:'GIFT-'+(records.length+1),vehicleId:load?v.id:null,
+      destination:v.destination,status:load?'In transit':'Queued'},v,i,s.simulationTime,true)
+    if(challenge && i%3===0) gift.priority="Urgent"
+    records.push(gift)
   }
   return openIncident(s,{kind:'rush',count,vehicleIds:[...ids],severity:'Moderate',
     reason:'Christmas rush · '+count+' gifts added'}, {vehicles,packages:records})
@@ -94,20 +100,25 @@ export const useSim = create((set,get)=>{
   // Settle elapsed travel at the OLD speed before any operational change.
   const apply = action => set(s=>{
     const now = Math.max(performance.now(),s.anchor)
-    return action(s.isPlaying ? advance(s,elapsed(s,now),now) : s)
+    const current = s.isPlaying ? synchronize(s,advance(s,elapsed(s,now),now)) : s
+    const next = action(current)
+    return current.routeVersion!==next.routeVersion ? next : synchronize(current,next)
   })
   return {
-    ...initial(),resetCount:0,quality:'Medium',
+    ...allocationActions(set,apply),...packageActions(apply),...initial(),...routingActions(set,get,apply),resetCount:0,quality:'Medium',
     setQuality:quality=>set({quality}),
-    tick:(now=performance.now())=>{if(get().isPlaying) set(s=>advance(s,elapsed(s,now),Math.max(now,s.anchor)))},
+    tick:(now=performance.now())=>{if(get().isPlaying) set(s=>synchronize(s,advance(s,elapsed(s,now),Math.max(now,s.anchor))))},
     play:()=>{if(!get().isPlaying && get().deliveryStatistics.active)
       set(s=>notify({...s,anchor:performance.now(),isPlaying:true},'Simulation resumed','Playback'))},
     pause:()=>{if(get().isPlaying) apply(s=>notify({...s,isPlaying:false},'Simulation paused','Playback'))},
     changeSpeed:simulationSpeed=>apply(s=>notify({...s,simulationSpeed},'Speed changed to '+simulationSpeed+'×','Playback')),
+    christmasChallenge:()=>set(s=>({...rush(initial(),25,true),loadingShift:true,isPlaying:false,resetCount:s.resetCount+1})),
+    holdShift:()=>set(s=>({...initial(),loadingShift:true,isPlaying:false,resetCount:s.resetCount+1})),
+    trackPackage:p=>set({trackedPackage:p.id,selectedVehicle:p.vehicleId,followMode:false}),
     reset:()=>set(s=>({...initial(),resetCount:s.resetCount+1})),
     log:text=>set(s=>notify(s,text)),
-    select:selectedVehicle=>set({selectedVehicle,followMode:false}),
-    track:selectedVehicle=>set({selectedVehicle,followMode:true}),
+    select:selectedVehicle=>set({trackedPackage:null,selectedVehicle,followMode:false}),
+    track:selectedVehicle=>set({trackedPackage:null,selectedVehicle,followMode:true}),
     follow:followMode=>set({followMode}),
     updateRisk:(id,risk)=>apply(s=>recalculate({...s,vehicles:s.vehicles.map(v=>v.id===id?{...v,manualRisk:risk}:v)})),
     setIntensity:intensity=>apply(s=>changeWeather(s,intensity)),
@@ -125,6 +136,15 @@ export const useSim = create((set,get)=>{
     resetComparison:()=>set(s=>({baseline:s.activeDisruptions.length?s.deliveryStatistics:null})),
     preset:name=>set(s=>{
       let next = initial()
+      if(name==='unreachable') {
+        const v=next.vehicles[1], ids=network.paths[1], goal=ids.at(-1)
+        for(const e of network.adj.get(goal)){
+          const pair=[network.points[goal],network.points[e.to]]
+          const passes=e.to===ids.at(-2)?[{id:v.id,start:v.route.distances.at(-2),end:v.route.length}]:[]
+          next=closeRoad(next,{coordinates:pair,segmentId:segmentKey(...pair),near:v.destination,passes})
+        }
+        return {...next,resetCount:s.resetCount+1}
+      }
       if(name!=='dhalli') next = changeWeather(next,75)
       if(name==='crisis') next = breakdown(next,'FR-03')
       if(name!=='snow') next = closeRoad(next,dhalliEdge())

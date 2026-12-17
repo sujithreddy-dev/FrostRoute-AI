@@ -9,7 +9,7 @@ function VehicleCard({ v, selected, close }) {
     onClick={() => { useSim.getState().select(v.id); close() }}>
     <span><Truck/>{v.id}<em data-status={v.status}>{v.status}</em></span>
     <span>{v.destination} · {v.remaining}/{v.assigned} pkgs <small>{v.speed} km/h</small></span>
-    <span><progress value={v.progress} max="1"/> <small>{v.remaining ? 'ETA' : 'Arrived'} {v.eta===null?'Blocked':clock(v.eta).slice(0,5)}</small></span>
+    <span><progress value={v.progress} max="1"/> <small>{v.unloaded?'Empty ·':v.remaining ? 'ETA' : 'Arrived'} {v.eta===null?'Blocked':clock(v.eta).slice(0,5)}</small></span>
   </button>
 }
 
@@ -29,7 +29,7 @@ export default function FleetPanel({ open, close }) {
       <div className="filters">
         <label><Search/><input aria-label="Search fleet" placeholder="Search fleet" value={search} onChange={e => setSearch(e.target.value)}/></label>
         <select aria-label="Status" value={filter} onChange={e => setFilter(e.target.value)}>
-          {['All','In transit','Delivered','At risk','Blocked','Closure ahead','Breakdown'].map(f => <option key={f}>{f}</option>)}
+          {['All','At depot','In transit','Delivered','At risk','Blocked','Closure ahead','Breakdown'].map(f => <option key={f}>{f}</option>)}
         </select>
       </div>
       <div className="fleet-list">

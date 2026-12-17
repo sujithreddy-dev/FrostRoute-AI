@@ -1,0 +1,30 @@
+﻿.routing .sim-layout { min-height:720px }
+.routing .sim-work .risk-side { width:clamp(284px,22vw,390px) }
+.routing .sim-work aside .dispatch-row { display:grid; grid-template-columns:1fr auto; gap:2px; text-align:left }
+.routing .dispatch-row small { grid-column:1/-1 }
+.routing .sim-work aside .commit { background:#00e5ff; color:#041220 }
+.routing .sim-work label { display:flex; gap:7px; align-items:center; margin-top:6px; text-transform:capitalize }
+.routing .sim-work aside input { width:auto; accent-color:#00e5ff }
+.routing .replay progress { width:100% }
+.routing table { width:100%; font-size:12px; font-variant-numeric:tabular-nums; margin:14px 0 }
+.routing th,.routing td { text-align:right; padding:8px 0; border-bottom:var(--line) }
+.routing tr :first-child { text-align:left; color:#a7bad1 }
+.algorithm-stats,.algorithm-stats b,.route-key { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+.algorithm-stats { background:#0c1628; border:var(--line); border-radius:10px; padding:10px 14px; color:#c7d4e5; font-size:12px }
+.algorithm-stats b { color:var(--ice) }
+.routing .route-key { top:62px; left:12px; padding:7px 10px; font-size:11px; pointer-events:none }
+.route-key span:before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; background:#00e5ff }
+.route-key span:nth-child(2):before { background:#ef4444 }
+.route-key span:nth-child(3):before { background:#ffb43c }
+.route-key span:nth-child(4):before { background:#39ff95 }
+.route-key span:nth-child(5):before { background:#94a3b8 }
+.routing .map-panel:is(:has(.gauge),:has(.mini-brand)) .route-key { display:none }
+@container(max-width:740px){.routing .route-key { top:112px; gap:6px; max-width:78%; font-size:10px }}
+@media(max-width:1090px){.routing .sim-work .risk-side { width:min(96%,350px) }}
+@media(max-width:680px){.routing .sim-layout { min-height:800px }.algorithm-stats { gap:5px 10px; font-size:10px }}
+@media(max-width:1090px) {
+  .routing .sim-work:has(.replay) .risk-side { top:auto; width:100%; height:245px; background:#071327fa }
+  .routing .sim-work:has(.replay) .map-panel { margin-bottom:246px }
+  .routing .sim-layout:has(.replay) { min-height:970px }
+}
+.routing .geo .model-hit.selected { outline:none }

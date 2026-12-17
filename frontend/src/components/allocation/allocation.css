@@ -1,0 +1,24 @@
+﻿.management .allocation { margin-bottom:18px; background:linear-gradient(115deg,#10283c,#0d192c 70%); border-color:#1d4b62 }
+.allocation h2 svg { display:inline; color:#00e5ff; margin-right:6px }
+.allocation-body { padding:0 18px 14px; color:#afc5db; font-size:12px }
+.allocation-body p { margin:7px 0; line-height:1.6 }
+.allocation-body [role=status] { color:#58e5fa; font-weight:700 }
+.management .allocation-body .mg-tools { padding:12px 0 }
+.allocation-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; margin:10px 0 }
+.allocation-stats div { background:#081526; border-radius:9px; padding:12px }
+.allocation-stats strong { display:block; font-size:19px; color:white; margin-top:5px }
+.allocation h3 { font-weight:750; font-size:15px; color:white; margin:4px 0 10px }
+.plan-preview,.dispatch,.allocation-history { border-top:var(--line); margin-top:12px; padding-top:14px }
+.allocation summary { cursor:pointer; color:#71edff; padding:5px 0 }
+.allocation .plan-scroll { max-height:340px; border-radius:9px }
+.allocation .plan-scroll tr { cursor:auto }
+.plan-scroll th { position:sticky; top:0 }
+.management .plan-scroll td:last-child { min-width:230px; white-space:normal; line-height:1.5 }
+@media(max-width:700px){
+  .allocation-body { padding-inline:11px }
+  .allocation-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .allocation-stats div { padding:9px }
+  .allocation h2 small { display:block; margin:6px 0 }
+  .management .allocation .mg-tools button { flex-grow:1 }
+  .plan-scroll td:first-child { position:sticky; left:0; background:#0d192c }
+}

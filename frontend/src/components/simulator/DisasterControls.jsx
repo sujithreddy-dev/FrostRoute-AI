@@ -64,9 +64,10 @@ export default function DisasterControls() {
     <section>
       <h3>Quick Demo Scenarios</h3>
       <p>Each preset starts a fresh 09:00 IST shift.</p>
-      <button onClick={()=>s.preset('snow')}>Christmas Eve Snowstorm</button>
-      <button onClick={()=>s.preset('dhalli')}>Dhalli Road Emergency</button>
-      <button onClick={()=>s.preset('crisis')}>Festive Delivery Crisis</button>
+      <button onClick={()=>confirm('Reset simulation progress and start this scenario?')&&s.preset('snow')}>Christmas Eve Snowstorm</button>
+      <button onClick={()=>confirm('Reset simulation progress and start this scenario?')&&s.preset('dhalli')}>Dhalli Road Emergency</button>
+      <button onClick={()=>confirm('Reset simulation progress and start this scenario?')&&s.preset('unreachable')}>Unreachable destination</button>
+      <button onClick={()=>confirm('Reset simulation progress and start this scenario?')&&s.preset('crisis')}>Festive Delivery Crisis</button>
     </section>
     <p>Synthetic weather assumptions for demonstration only. No driving guidance.</p>
   </div>

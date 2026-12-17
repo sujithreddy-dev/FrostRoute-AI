@@ -52,7 +52,7 @@ export function markers(map) {
       const v = s.vehicles[i]
       const p = sample(v,time-s.simulationTime)
       const prev = frames.positions[i]
-      p.travelled = v.route.length * p.progress * 1000
+      p.travelled = ((v.travelledKm||0)+v.route.length-p.distance)*1000
       const angle = prev && prev.progress <= p.progress ? prev.heading : p.bearing
       p.heading = prev && !s.isPlaying && prev.progress === p.progress ? angle : angle + angleDelta(angle,p.bearing)*(1-Math.exp(-dt*9))
       frames.positions[i] = p

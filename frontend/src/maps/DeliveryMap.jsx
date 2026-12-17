@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react'
+﻿import { comparisonLayers } from './optimizationLayers'
+import { useEffect, useRef, useState } from 'react'
 import { Map as MapLibre, NavigationControl, LngLatBounds } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Scan, Route, Warehouse, LocateFixed } from 'lucide-react'
@@ -23,13 +24,17 @@ function overview(map, duration = 800) {
   map.easeTo({ ...map.cameraForBounds(bounds, { bearing: -20, padding }), pitch: 0, duration })
 }
 
-export default function DeliveryMap() {
+export default function DeliveryMap({optimization=false}) {
   const container = useRef(null)
   const [api, setApi] = useState(null)
   const [error, setError] = useState('')
   const [flat, setFlat] = useState(false)
   const [paths, setPaths] = useState(true)
   const [depots, setDepots] = useState(true)
+  const queuedDepot=useSim(s=>{
+    const p=s.trackedPackage && s.packages.find(row=>row.id===s.trackedPackage)
+    return p && !p.vehicleId ? s.warehouses.find(w=>w.id===p.warehouseId) : null
+  })
   const selected = useSim(s => s.selectedVehicle)
   const resetCount = useSim(s => s.resetCount)
   const following = useSim(s => s.followMode)
@@ -41,13 +46,14 @@ export default function DeliveryMap() {
   const intensity = useSim(s => s.weather.intensity)
   const [mode, setMode] = useState('city')
   const city = (map, duration = 1000) => {
-    const v = useSim.getState().vehicles[0]
+    const state=useSim.getState()
+    const v = state.vehicles.find(v=>optimization && v.id===state.selectedOptimizationVehicle) || state.vehicles[0]
     map.flyTo({ center:v.coordinates, pitch:60, zoom:16.35, bearing:-20, duration,
       padding:{ top:0,bottom:0,left:0,right:0 } })
   }
   function choose(next) {
     if (next === 'follow') {
-      useSim.getState().track(selected || 'FR-01')
+      useSim.getState().track(selected || (optimization && useSim.getState().selectedOptimizationVehicle) || 'FR-01')
       return
     }
     select(null)
@@ -104,9 +110,10 @@ export default function DeliveryMap() {
       unsubscribe?.()
       pins?.destroy()
       city(map,0)
-      const removeRoutes = addRoutes(map)
+      const removeRoutes = addRoutes(map,optimization)
       const removeIncidents = bindIncidents(map)
-      unsubscribe = () => { removeRoutes(); removeIncidents() }
+      const removeComparison=optimization?comparisonLayers(map):null
+      unsubscribe = () => { removeComparison?.();removeRoutes();removeIncidents() }
       pins = markers(map)
       map.addLayer(vehicleLayer(pins.frames))
       setApi({ map, pins })
@@ -129,6 +136,12 @@ export default function DeliveryMap() {
 
   useEffect(() => {
     if (!api) return
+    if (queuedDepot) {
+      api.pins.showDepots(true)
+      setDepots(true)
+      api.map.flyTo({center:queuedDepot.coordinates,zoom:17,pitch:42,duration:900})
+      return
+    }
     if (!selected) {
       if (!api.map.isEasing()) api.map.setPadding({ top:0, bottom:0, left:0, right:0 })
       return
@@ -143,7 +156,7 @@ export default function DeliveryMap() {
     const width = api.map.getContainer().clientWidth
     api.map.setPadding({ top:0, bottom: width < 620 ? 230 : 0, left: width >= 620 ? 180 : 0 })
     api.map.flyTo({ center: v.coordinates, zoom: 18.35, pitch:58, duration: 1050 })
-  }, [api, selected, resetCount, following])
+  }, [api, selected, resetCount, following, queuedDepot])
 
   useEffect(() => {
     if (!api) return
@@ -163,6 +176,7 @@ export default function DeliveryMap() {
     if (api && resetCount) {
       const network = useSim.getState().activeDisruptions.some(e=>e.kind==='closure')
       setMode(network?'overview':'city')
+      if(optimization) return
       if (network) overview(api.map)
       else city(api.map)
     }
@@ -185,6 +199,11 @@ export default function DeliveryMap() {
       <button aria-label="Show warehouses" aria-pressed={depots} onClick={() => setDepots(!depots)}><Warehouse/></button>
       <button aria-label="Track selection" disabled={!selected} aria-pressed={following} onClick={() => follow(!following)}><LocateFixed/></button>
     </div>}
+    {queuedDepot && <section className="details glass">
+      <h2>{useSim.getState().trackedPackage} · Awaiting dispatch</h2>
+      <p>{queuedDepot.name}</p>
+      <button className="pill" onClick={()=>select(null)}>Close</button>
+    </section>}
     {!following && <VehicleDetails available={!!api}/>}
   </>
 }

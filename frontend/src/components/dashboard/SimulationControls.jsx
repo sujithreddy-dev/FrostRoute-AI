@@ -19,7 +19,7 @@ export default function SimulationControls() {
     <button aria-label={playing ? 'Pause' : 'Play'} disabled={done} onClick={playing ? pause : play}>
       {playing ? <Pause/> : <Play/>}
     </button>
-    <button aria-label="Reset" onClick={reset}><RotateCcw/></button>
+    <button aria-label="Reset" onClick={()=>{if(confirm('Reset all simulation progress?'))reset()}}><RotateCcw/></button>
     {[1,2,5,10].map(x => <button key={x} onClick={() => changeSpeed(x)} aria-pressed={speed === x}>{x}×</button>)}
     <Clock/><progress value={progress} max={1} aria-label="Average route progress"/>
   </section>

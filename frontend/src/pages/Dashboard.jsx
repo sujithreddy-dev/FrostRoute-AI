@@ -1,4 +1,5 @@
-﻿import { lazy, Suspense, useState } from 'react'
+﻿import OptimizeNotice from '../components/optimization/OptimizeNotice'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { RotateCcw, ArrowUpRight, Truck } from 'lucide-react'
 import { useSim } from '../store/simulationStore'
@@ -20,11 +21,11 @@ export default function Dashboard() {
           <div><h1>Live Fleet</h1><p>Shimla, Himachal Pradesh • Winter Delivery Operations</p></div>
           <div className="ops-actions">
             <small>Simulated · 17 Dec 2026<br/><Clock /></small>
-            <button className="pill" onClick={useSim.getState().reset}><RotateCcw/>Reset Simulation</button>
+            <button className="pill" onClick={()=>{if(confirm('Reset all simulation progress?'))useSim.getState().reset()}}><RotateCcw/>Reset Simulation</button>
             <Link className="pill primary" to="/simulator">Open Simulator<ArrowUpRight/></Link>
           </div>
         </div>
-        <StatisticsCards />
+        <OptimizeNotice/><StatisticsCards />
         <button className="pill drawer-toggle" onClick={() => setDrawer(true)}><Truck/>View fleet</button>
         <div className="workspace">
           <section className="map-panel" aria-label="Delivery map">

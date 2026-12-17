@@ -6,8 +6,8 @@ import { useSim } from '../../store/simulationStore'
 import { clock } from '../../utils/journey'
 
 const links = {
-  dashboard: 'Dashboard', simulator: 'Simulator', 'fleet-management': 'Fleet',
-  'package-tracking': 'Packages', 'route-optimization': 'Optimization',
+  dashboard: 'Dashboard', simulator: 'Simulator', fleet: 'Fleet',
+  packages: 'Packages', optimization: 'Optimization',
   'ai-insights': 'AI Insights', analytics: 'Analytics',
 }
 
@@ -18,7 +18,7 @@ export function Clock() {
 function ActivityFeed() {
   const logs = useSim(s => s.activityLogs)
   return <section className="feed"><h2>Simulation activity</h2>
-    {logs.map(({ time, text }, i) => <p key={i}><time>{clock(time)}</time> {text}</p>)}
+    {logs.slice(0,150).map(({ time, text }, i) => <p key={i}><time>{clock(time)}</time> {text}</p>)}
   </section>
 }
 

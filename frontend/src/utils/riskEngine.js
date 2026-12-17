@@ -14,11 +14,13 @@ export function weatherAt(intensity=0,fog=false) {
     roads:fog ? 'Low visibility' : x ? 'Snowy' : 'Normal'}
 }
 
-const priority = ['Standard','Express','Christmas Gift','Urgent']
+export const categories=['Christmas Gift','Electronics','Clothing','Household Items','Books','Decorations','Toys']
+export const priorities = ['Standard','Express','Christmas Gift','Urgent']
 export function schedule(parcel,v,index,time=0,gift=false) {
   const rank = gift ? 2 : index%4
   const deadline = Math.ceil(time+v.originalEta+[900,480,300,150][rank])
-  return {...parcel,warehouseId:v.warehouse.id,priority:priority[rank],deadline,actual:null,
+  return {...parcel,warehouseId:v.warehouse.id,category:rank===2?'Christmas Gift':categories[1+(index%6)],created:time,
+    assignedAt:parcel.vehicleId?time:null,dispatchedAt:null,priority:priorities[rank],deadline,actual:null,
     estimated:null,delay:null,slack:null,risk:0,explanation:''}
 }
 
@@ -29,7 +31,7 @@ export function assess(parcel,v,weather,time) {
       delay:Math.max(0,(v.eta-parcel.deadline)/60),slack:parcel.deadline-v.eta}
   }
   const reasons = []
-  if (!v) reasons.push('Queued at warehouse. No eligible vehicle at depot.')
+  if (!v) reasons.push('Queued at warehouse. Awaiting assignment.')
   if (v?.broken) reasons.push('Vehicle unavailable due to breakdown.')
   if (v?.blocked) reasons.push('Road closure detected ahead.')
   if (!v || !Number.isFinite(v.eta) || !v.effectiveSpeed) {
@@ -59,7 +61,8 @@ export function summary(vehicles,records,incidents) {
   const arrivals = records.map(p => p.estimated)
   const delays = pending.filter(p => p.delay!==null)
   return {total:records.length, active:active.length, delivered:records.length-pending.length,
-    transit:pending.length-queued,queued,risk,critical:pending.filter(p=>p.risk>=75).length,
+    loaded:pending.filter(p=>p.vehicleId&&p.dispatchedAt===null).length,
+    transit:pending.filter(p=>p.vehicleId&&p.dispatchedAt!=null).length,queued,risk,critical:pending.filter(p=>p.risk>=75).length,
     incidents:incidents.length,forecast:Math.round(100*records.filter(p=>p.estimated!==null && p.estimated<=p.deadline).length/records.length),
     averageSpeed:active.reduce((n,v)=>n+v.effectiveSpeed,0)/(active.length||1),
     delay:delays.length ? delays.reduce((n,p)=>n+p.delay,0)/delays.length : pending.length ? null : 0,

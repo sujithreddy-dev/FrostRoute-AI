@@ -4,7 +4,7 @@ import { level } from '../../utils/riskEngine'
 
 const minutes = seconds => Math.max(0,Math.ceil(seconds/60))+' min'
 const arrival = value => value===null?'Blocked':clock(value)
-const metrics = {total:'Total',delivered:'Delivered',transit:'In transit',queued:'Queued',risk:'At risk',critical:'Critical',
+const metrics = {total:'Total',delivered:'Delivered',loaded:'Loaded',transit:'In transit',queued:'Queued',risk:'At risk',critical:'Critical',
   incidents:'Incidents',delay:'Avg delay',forecast:'On time'}
 
 function Comparison({before,now,reset}) {
@@ -64,4 +64,3 @@ export default function RiskDashboard() {
     <Comparison before={s.baseline} now={stats} reset={s.resetComparison}/>
   </div>
 }
-

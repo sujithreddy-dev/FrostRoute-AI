@@ -1,5 +1,5 @@
 ﻿import { Marker } from 'maplibre-gl'
-import { nearestEdge } from '../utils/closureEngine'
+import { nearestEdge, routeSegments } from '../utils/closureEngine'
 import { useSim } from '../store/simulationStore'
 
 export function bindIncidents(map) {
@@ -8,7 +8,7 @@ export function bindIncidents(map) {
   map.addLayer({id:'pickable',source:'trips',type:'line',layout:{visibility:'none'},
     paint:{'line-width':13,'line-color':'#22d3ee','line-opacity':0.42}})
   map.addLayer({id:source,source,type:'line',layout:{'line-cap':'round'},
-    paint:{'line-width':9,'line-color':['get','color']}})
+    paint:{'line-dasharray':[2,1],'line-width':9,'line-color':['get','color']}})
   const pins = []
   const clear = () => { for(const m of pins.splice(0)) m.remove() }
   function marker(coords,icon,label,action) {
@@ -41,7 +41,7 @@ export function bindIncidents(map) {
   const click = e=>{
     const s = useSim.getState()
     if(!s.picking) return
-    const edge = nearestEdge(map,e.point)
+    const edge = nearestEdge(map,e.point,routeSegments(s.vehicles))
     if(!edge) return
     s.previewRoad(edge)
     const [a,b] = edge.coordinates

@@ -123,4 +123,6 @@
   .ops .details .pill { padding:6px; font-size:10px }
   .ops .details h2 { font-size:14px }
 }
-
+.ops .dispatch-alert { display:flex; align-items:center; justify-content:space-between; background:#251e1b; border:1px solid #714c27; color:#fcd18a; border-radius:9px; padding:8px 12px; font-size:12px; gap:10px }
+.ops .dispatch-alert a { color:#00e5ff; font-weight:800; white-space:nowrap }
+.ops .dispatch-alert + .metrics { margin-top:10px }
