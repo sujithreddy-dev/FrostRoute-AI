@@ -1,0 +1,6 @@
+{
+  "name": "frostroute-backend",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" }
+}

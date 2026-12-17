@@ -1,0 +1,126 @@
+﻿.ops {
+  font: 13px 'Manrope Variable', sans-serif;
+  background: #050b18;
+  min-height: 100dvh;
+  color: #f8fafc;
+  --line: 1px solid #26354b;
+  --ice: #00e5ff;
+  --muted: #a4b6cd;
+}
+.ops button { cursor:pointer }
+.ops button:disabled { opacity:.4; cursor:default }
+.ops button:hover:not(:disabled), .ops a:hover { color:var(--ice) }
+.ops button svg.lucide,.ops .pill svg,.ops .weather svg,.filters svg { width:17px; height:17px }
+.ops header,.ops-actions,.ops-heading,.ops nav,.ops .pill,.metrics article,.ops h2,.filters,.filters label,.vehicle-card span,.weather strong,.timeline {
+  display:flex; align-items:center; gap:10px
+}
+.ops header,.ops-heading,.ops h2 { justify-content:space-between }
+.ops header { position:relative; z-index:5; padding:0 2%; height:68px; border-bottom:var(--line); background:#091122 }
+.ops nav { height:100%; gap:clamp(12px,1.6vw,32px); color:#bdcce1; font-weight:600 }
+.ops nav a { display:grid; align-items:center; height:100%; border-bottom:2px solid transparent }
+.ops nav a[aria-current] { color:var(--ice); border-color:currentColor }
+.demo { color:#65e69f; font-size:12px; white-space:nowrap }
+.demo i { display:inline-block; background:#22c55e; width:7px; height:7px; margin-right:6px; border-radius:50% }
+.ops time { font-variant-numeric:tabular-nums; white-space:nowrap }
+.avatar { display:grid; place-items:center; width:34px; height:34px; background:#103244; color:var(--ice); border-radius:50%; border:1px solid #187080 }
+.ops main { padding:18px 2% }
+.ops-heading { margin-bottom:16px }
+.ops h1 { font-size:28px; font-weight:800; letter-spacing:-1px }
+.ops h2 { font-size:17px; font-weight:750 }
+.ops p,.ops small,.ops dt { color:var(--muted); font-size:12px; line-height:1.6 }
+.ops-heading small { text-align:right; margin-right:8px }
+.ops .pill { border:var(--line); border-radius:9px; padding:10px 14px; font-weight:750; justify-content:center; background:#101c31 }
+.ops .primary,.ops .primary:hover:not(:disabled) { background:var(--ice); color:#04121e }
+.ops .primary:hover { filter:brightness(1.12) }
+.metrics { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px }
+.metrics article,.fleet,.map-panel,.glass,.feed,.notice { background:#0e182bed; border:var(--line); border-radius:14px }
+.metrics article { padding:14px 18px; gap:15px; color:#bbcade; font-weight:600 }
+.metrics svg { width:42px; height:42px; padding:10px; border-radius:12px }
+.metrics strong { display:block; font-size:25px; color:white; line-height:1.3 }
+.workspace { display:grid; grid-template-columns:minmax(0,1fr) clamp(312px,24vw,390px); gap:16px; height:max(485px,calc(100dvh - 276px)) }
+.fleet { padding:14px; display:flex; flex-direction:column; gap:12px; min-height:0 }
+.filters label,.filters select { border:var(--line); background:#091225; padding:8px; border-radius:8px; min-width:0 }
+.filters input { min-width:0; width:100% }
+.fleet-list { overflow:auto; flex:1; scrollbar-width:thin; scrollbar-color:#364a66 transparent }
+.vehicle-card { width:100%; display:grid; gap:7px; background:#131f34; border:var(--line); padding:10px 12px; border-radius:10px; margin-bottom:8px; transition:border-color .2s }
+.vehicle-card:hover,.vehicle-card[aria-pressed=true] { border-color:var(--ice); background:#102838 }
+.vehicle-card span { font-size:12px; color:#d0dded }
+.vehicle-card span:first-child { font-size:14px; font-weight:800; color:white }
+.vehicle-card svg,.feed time { color:var(--ice) }
+.vehicle-card small,.vehicle-card em { margin-left:auto }
+.vehicle-card em { font:600 11px 'Manrope Variable'; border-radius:20px; padding:3px 9px; background:#0ea5e922; color:#7dd3fc }
+.vehicle-card em[data-status=Delivered] { color:#4ade80 }
+.vehicle-card em[data-status="At risk"] { color:#f59e0b }
+.ops progress { flex:1; width:0; height:5px; border-radius:5px; overflow:hidden; background:#32425a; accent-color:var(--ice) }
+.ops progress::-webkit-progress-bar { background:#32425a }
+.ops progress::-webkit-progress-value { background:var(--ice) }
+.map-panel { position:relative; overflow:hidden; isolation:isolate }
+.ops .geo { position:absolute; inset:0; z-index:-1 }
+.glass,.notice,.feed { position:absolute; padding:13px; box-shadow:0 6px 24px #02061744; backdrop-filter:blur(12px) }
+.weather { top:14px; left:14px; pointer-events:none }
+.weather strong { margin-bottom:4px }
+.ops .tools { right:10px; top:161px; display:grid; padding:2px; border-radius:8px }
+.tools button,.timeline button { display:grid; place-items:center; height:32px; min-width:30px; border-radius:6px; font-size:12px; font-weight:800 }
+.tools [aria-pressed=true],.timeline [aria-pressed=true] { background:#00e5ff20; color:var(--ice) }
+.ops .maplibregl-ctrl-group { background:#0d192d; border:var(--line) }
+.ops .maplibregl-ctrl-group button { width:32px; height:32px; border-color:#34445d }
+.ops .maplibregl-ctrl-icon { filter:invert(1) }
+.ops .maplibregl-popup-content { background:#0f172a; color:white; padding:14px }
+.ops .timeline { left:50%; transform:translateX(-50%); bottom:36px; width:min(490px,94%); padding:8px; gap:5px }
+.timeline time { padding:0 7px; font-weight:700 }
+.feed { z-index:6; right:2%; top:62px; width:min(355px,96%); max-height:65vh; overflow:auto }
+.feed p { padding:10px 0; border-bottom:var(--line) }
+.feed time { margin-right:6px }
+.notice { top:17%; left:6%; max-width:75%; font-size:12px }
+.details { bottom:102px; left:14px; width:min(320px,calc(100% - 70px)); max-height:65%; overflow:auto }
+.details dl { display:grid; grid-template-columns:1fr auto; gap:6px; margin:12px 0 }
+.details dd { text-align:right; font-weight:700 }
+.ops .details .pill { font-size:12px; padding:9px }
+.ops .vehicle-pin,.ops .depot,.ops .place { display:grid; place-items:center; border-radius:50%; color:var(--ice); background:#072236; border:1px solid; box-shadow:0 2px 8px #02061788 }
+.ops .depot { width:32px; height:32px; border-radius:8px }
+.ops .depot[hidden] { display:none }
+.ops .vehicle-pin { width:34px; height:34px; z-index:2; transition:margin .3s }
+.ops .vehicle-pin.done { color:#4ade80 }
+.ops .vehicle-pin.selected { z-index:3; box-shadow:0 0 0 5px #00e5ff55; background:#036189; color:white }
+.ops .place { width:10px; height:10px; color:white; background:#60a5fa }
+.place span,.vehicle-pin span { position:absolute; font:700 11px 'Manrope Variable'; white-space:nowrap; color:white; background:#061226eb; padding:2px 5px; border-radius:5px; top:100% }
+.place span { top:auto; bottom:12px; pointer-events:none; background:#08142699; text-shadow:0 1px 3px black }
+.ops .drawer-toggle,.ops .nav-toggle,.scrim { display:none }
+@media(max-width:1250px){
+  .ops .nav-toggle { display:block }
+  .ops nav { display:none }
+  .ops nav.expanded { position:absolute; right:2%; top:100%; display:grid; padding:20px; height:auto; background:#101b30; border:var(--line) }
+  .metrics article { padding:12px; gap:8px; font-size:12px }
+}
+@media(max-width:960px) {
+  .workspace { grid-template-columns:100%; height:max(610px,72dvh) }
+  .ops .drawer-toggle { display:flex; margin-bottom:10px }
+  .fleet { display:none }
+  .fleet.expanded { display:flex; position:fixed; inset:0 0 0 auto; width:min(94%,380px); z-index:10 }
+  .scrim { display:block; position:fixed; inset:0; background:#0008; z-index:9 }
+  .ops-heading { align-items:start; flex-wrap:wrap }
+  .metrics svg { width:28px; height:28px; padding:5px }
+  .metrics article { flex-direction:column; align-items:start }
+}
+@media(max-width:680px){
+  .ops header time,.ops .avatar { display:none }
+  .ops header { height:58px; padding:0 3% }
+  .ops main { padding:12px 3% }
+  .ops .pill { font-size:11px; padding:9px 6px; gap:4px }
+  .ops-heading .ops-actions { flex-wrap:wrap; gap:6px }
+  .ops-heading small { width:100%; text-align:left }
+  .ops-heading br { display:none }
+  .ops-heading time { margin-left:8px }
+  .metrics { grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:9px }
+  .metrics article { grid-column:span 2; padding:8px; font-size:10px; gap:2px }
+  .metrics article:nth-child(n+4) { grid-column:span 3 }
+  .metrics strong { font-size:18px }
+  .metrics svg { display:none }
+  .ops .timeline { flex-wrap:wrap; gap:1px; justify-content:center; font-size:11px; padding:4px }
+  .timeline progress { flex-basis:100%; margin:4px }
+  .timeline button { min-width:26px }
+  .details { left:6px; width:calc(100% - 58px); padding:9px; max-height:235px }
+  .ops .details .pill { padding:6px; font-size:10px }
+  .ops .details h2 { font-size:14px }
+}
+

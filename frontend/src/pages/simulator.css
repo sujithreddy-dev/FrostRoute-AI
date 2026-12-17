@@ -1,0 +1,54 @@
+﻿.simulation .sim-layout { padding:12px; height:calc(100dvh - 68px); min-height:620px; display:flex; flex-direction:column; gap:12px; background:#050b18 }
+.sim-layout.immersive { position:fixed; inset:0; height:100dvh; z-index:40 }
+.sim-work { position:relative; display:flex; flex:1; gap:12px; min-height:0 }
+.sim-work aside { width:clamp(232px,18vw,310px); padding:15px; overflow:auto; scrollbar-width:thin; scrollbar-color:#355371 transparent; background:#0c1628; border:var(--line); border-radius:14px }
+.sim-work .risk-side { width:clamp(260px,20vw,340px) }
+.sim-work .map-panel { flex:1; min-width:0 }
+.sim-bar,.sim-work h3,.quantities,.road-preview div { display:flex; align-items:center; gap:7px }
+.sim-bar h1 { font-size:21px; margin-right:auto; margin-left:6px }
+.sim-bar button,.sim-work aside button,.road-preview button,.sim-work aside select {
+  display:flex; justify-content:center; align-items:center; gap:7px; font-weight:650; font-size:12px;
+  padding:9px 11px; background:#14233b; border:var(--line); border-radius:8px; transition:background .2s
+}
+.sim-work aside button,.sim-work aside select { width:100%; margin-top:7px }
+.sim-work aside input { accent-color:#00e5ff; width:100% }
+.sim-bar [aria-pressed=true],.sim-work aside [aria-pressed=true],.road-preview button:first-child {
+  background:#073043; color:#00e5ff; border-color:#146078
+}
+.sim-work h3 { justify-content:space-between; font-size:13px; font-weight:800; margin-bottom:8px }
+.sim-work h3 b { color:#7dd3fc; font-size:11px }
+.sim-work aside section,.sim-work aside details { padding:13px 0; border-top:var(--line); margin-top:10px }
+.sim-work aside section { padding-bottom:4px }
+.sim-work aside summary { cursor:pointer; font-weight:750 }
+.sim-work aside small { display:block; font-size:11px }
+.sim-work aside p { margin-top:4px }
+.sim-work .Low,.sim-work .Recovered,.risk-grid .forecast { color:#4ade80 }
+.sim-work .Moderate { color:#fde047 }
+.sim-work .High,.risk-grid .risk { color:#fdba74 }
+.sim-work .Critical,.risk-grid .critical { color:#fb7185 }
+.risk-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:12px 0 6px }
+.risk-grid div { font-size:10px; color:#bcd1e6; background:#15243b; padding:7px; border-radius:6px }
+.risk-grid strong { display:block; font-size:17px; color:white; margin-top:4px }
+.incident-list { max-height:168px; overflow:auto; scrollbar-width:thin }
+.incident-list article { padding:8px 0; font-size:12px; border-bottom:var(--line) }
+.sim-work aside .risk-vehicle { display:grid; text-align:left; gap:4px; justify-content:stretch }
+.risk-vehicle strong span { float:right }
+.sim-work .road-preview { bottom:104px; left:50%; transform:translateX(-50%); width:min(340px,93%); text-align:center; z-index:4 }
+.road-preview div { margin-top:6px; justify-content:center }
+.sim-toast { left:12px; max-width:75%; top:100px; pointer-events:none; font-weight:700 }
+.road-preview + .sim-toast { display:none }
+.picking .maplibregl-canvas { cursor:crosshair }
+.picking .maplibregl-marker { pointer-events:none }
+.simulation .map-panel:has(.road-preview) .tools { display:none }
+@media(max-width:1090px) {
+  .sim-work aside { position:absolute; top:0; bottom:0; z-index:10; width:min(330px,94%); box-shadow:0 0 36px #0009 }
+  .sim-work .risk-side { right:0; width:min(330px,94%) }
+  .sim-bar h1 { display:none }
+  .sim-work aside { width:min(330px,96%) }
+  .sim-bar { justify-content:space-between; flex-wrap:wrap }
+}
+@media(max-width:680px) {
+  .simulation .sim-layout { height:calc(100dvh - 58px); min-height:706px; padding:6px }
+  .sim-bar { display:grid; grid-template-columns:1fr 1fr }
+  .sim-bar button { font-size:11px; padding:7px 2px }
+}

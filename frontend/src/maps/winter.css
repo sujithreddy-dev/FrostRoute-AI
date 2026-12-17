@@ -1,0 +1,71 @@
+﻿.map-panel { container-type:inline-size }
+.map-panel.immersive,.map-panel:fullscreen { position:fixed; inset:0; z-index:30; width:100vw; height:100dvh; border:0; border-radius:0 }
+.ops .model-hit,.ops .model-hit.selected { border:0; background:none; box-shadow:none }
+.model-hit svg { display:none }
+.model-hit span { top:auto; bottom:135%; color:#bdfaff }
+.model-hit.selected span { background:#00647b }
+.mist { pointer-events:none; position:absolute; inset:0; background:linear-gradient(#c7daeced,#a1c1df55 52%,#95b6d425) }
+.ops .modes,.ops .expand,.mini-brand,.switcher { display:flex; align-items:center; gap:4px; padding:5px; font-weight:700; font-size:12px }
+.modes,.switcher { left:50%; transform:translateX(-50%); top:12px; white-space:nowrap }
+.ops .modes button,.ops .expand,.mini-brand { display:flex; align-items:center; gap:6px; padding:8px 10px; border-radius:9px }
+.modes [aria-pressed=true] { color:#00e5ff; background:#00e5ff1e; box-shadow:inset 0 -2px #00e5ff }
+.expand { top:12px; left:12px }
+.mini-brand { position:absolute; left:12px; top:50px; text-shadow:0 1px 4px black }
+.ops .weather { pointer-events:auto; left:auto; right:54px; top:12px; padding:9px; font-size:12px; z-index:4 }
+.weather summary { cursor:pointer; list-style:none }
+.weather summary::-webkit-details-marker { display:none }
+.weather input,.weather select { width:100%; display:block; margin:6px 0; accent-color:#00e5ff }
+.weather select,.switcher select { background:#162940; padding:6px; border-radius:6px }
+.ops .weather small,.map-panel .glass small { display:block; font-size:11px }
+.ops .directions { top:92px; left:12px }
+.ops .delivery { bottom:104px; left:12px }
+.ops .gauge { bottom:104px; right:12px; text-align:center; font-size:11px }
+.gauge div { position:relative; display:grid; align-content:center; width:80px; height:80px; margin:auto }
+.gauge b { font-size:22px }
+.gauge svg { position:absolute; inset:0; transform:rotate(130deg); fill:none; stroke:#34495f; stroke-width:5; stroke-dasharray:78 100 }
+.gauge circle+circle { stroke:#00e5ff; transition:stroke-dasharray .3s }
+.ops .switcher { top:auto; bottom:102px; padding:5px 10px }
+.ops .switcher button { padding:5px; color:#7dd3fc }
+.ops .map-panel:has(.gauge) .tools { display:none }
+.ops .map-panel:has(.gauge) .weather { top:72px }
+.ops .map-panel:has(.gauge) .maplibregl-ctrl-top-right { top:58px }
+.ops .notice { pointer-events:none; top:27%; padding:6px }
+.ops .details { max-height:calc(100% - 178px) }
+@container (max-width:740px) {
+  .ops .modes { top:6px; padding:3px }
+  .ops .modes button { padding:6px; font-size:11px }
+  .ops .expand { top:53px; font-size:10px; left:6px }
+  .ops .weather,.ops .map-panel:has(.gauge) .weather { top:52px; right:6px; font-size:11px }
+  .ops .map-panel .maplibregl-ctrl-top-right,.ops .map-panel:has(.gauge) .maplibregl-ctrl-top-right { top:112px }
+  .ops .tools { top:235px }
+  .ops .directions { top:117px; left:6px; font-size:11px; padding:7px }
+  .ops .mini-brand { top:87px; font-size:10px; padding:3px }
+  .ops .delivery,.ops .gauge { bottom:155px; font-size:10px; padding:6px }
+  .ops .gauge div { width:62px; height:62px }
+  .ops .gauge b { font-size:16px }
+  .ops .switcher { bottom:102px }
+  .ops .details { max-height:220px }
+}
+.ops .geo .maplibregl-ctrl-top-right { z-index:3 }
+.ops .weather[open] { z-index:6 }
+.ops .map-panel:has(.gauge) .place,.ops .map-panel:has(.gauge) .depot { display:none }
+.ops .geo .model-hit { width:42px; height:48px }
+.ops .model-hit span { bottom:120% }
+.ops .map-panel:has(.gauge) .maplibregl-ctrl-top-right { top:6px }
+@container(max-width:740px) {
+  .ops .map-panel:has(.gauge) .maplibregl-ctrl-top-right { top:112px }
+  .ops .map-panel:has(.gauge) .delivery { bottom:155px; max-width:45% }
+}
+.ops .map-panel.immersive { height:100dvh }
+.ops .weather[open] { background:#0b182c }
+.ops .gauge svg { transform:rotate(130deg) }
+.ops .gauge circle+circle { transition:stroke-dasharray .25s ease-out }
+.ops .mini-brand { color:white }
+@container(max-width:740px) {
+  .ops .map-panel .tools { top:235px }
+  .ops .map-panel .weather[open] { max-width:174px }
+  .ops .map-panel .details { max-width:calc(100% - 60px) }
+}
+.ops .geo .incident-pin { font-size:19px; color:#fbbf24; background:#380f24; border-radius:8px; border:1px solid #fb7185; z-index:5; padding:3px }
+.ops .vehicle-card em:is([data-status="Blocked"],[data-status="Breakdown"]) { color:#fb7185 }
+.ops .vehicle-card em[data-status="Closure ahead"] { color:#fdba74 }

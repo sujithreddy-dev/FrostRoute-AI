@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #050B18;
+  --color-primary: #00E5FF;
+  --color-secondary: #0EA5E9;
+  --color-surface: #0F172A;
+  --color-text: #FFFFFF;
+}
+
+body {
+  @apply bg-background text-text antialiased;
+  background-image: radial-gradient(ellipse at top right, #0ea5e91a, transparent 60%);
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
