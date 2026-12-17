@@ -8,7 +8,7 @@ import { clock } from '../../utils/journey'
 const links = {
   dashboard: 'Dashboard', simulator: 'Simulator', fleet: 'Fleet',
   packages: 'Packages', optimization: 'Optimization',
-  'ai-insights': 'AI Insights', analytics: 'Analytics',
+  insights: 'AI Insights', analytics: 'Analytics',
 }
 
 export function Clock() {

@@ -2,5 +2,18 @@
   "name": "frostroute-backend",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.js"
+  }
 }

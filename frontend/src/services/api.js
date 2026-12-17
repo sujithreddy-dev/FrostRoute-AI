@@ -1,6 +1,11 @@
-import axios from 'axios'
+﻿import axios from 'axios'
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
-  timeout: 15000,
+export const executionMode=import.meta.env.VITE_EXECUTION_MODE==='cloud'?'cloud':'local'
+const baseURL=import.meta.env.VITE_API_BASE_URL
+if(executionMode==='cloud'&&!/^https:\/\//.test(baseURL||'')){
+  throw new Error('Configure an HTTPS VITE_API_BASE_URL for cloud mode')
+}
+export const api=axios.create({
+  baseURL:executionMode==='cloud'?baseURL:'/api',
+  timeout:15000,
 })

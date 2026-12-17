@@ -162,3 +162,6 @@ vite.config.ts.timestamp-*
 *.key
 *.p12
 *.pfx
+
+.aws-sam/
+backend/artifact/

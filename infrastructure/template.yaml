@@ -1,0 +1,206 @@
+﻿AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: FrostRoute temporary simulation API
+Parameters:
+  Name:
+    Type: String
+    Default: FrostRoute
+    AllowedPattern: '[A-Za-z0-9_-]{3,48}'
+  TableName:
+    Type: String
+    Default: FrostRouteSimulation
+    AllowedPattern: '[A-Za-z0-9_.-]{3,255}'
+  AllowedOrigin:
+    Type: String
+    AllowedPattern: 'https://[a-zA-Z0-9.-]+(:[0-9]+)?|http://localhost:[0-9]+'
+  Issuer:
+    Type: String
+    AllowedPattern: 'https://.+'
+  Audience:
+    Type: String
+    MinLength: 1
+  SessionSeconds:
+    Type: Number
+    Default: 86400
+    MinValue: 300
+    MaxValue: 604800
+  Memory:
+    Type: Number
+    Default: 512
+  TimeoutSeconds:
+    Type: Number
+    Default: 12
+    MaxValue: 28
+  LogDays:
+    Type: Number
+    Default: 7
+    AllowedValues: [1, 3, 5, 7, 14, 30]
+  Rate:
+    Type: Number
+    Default: 2
+  Burst:
+    Type: Number
+    Default: 5
+Resources:
+  Sessions:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: pk, AttributeType: S}
+        - {AttributeName: sk, AttributeType: S}
+      KeySchema:
+        - {AttributeName: pk, KeyType: HASH}
+        - {AttributeName: sk, KeyType: RANGE}
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Name}-api'
+      RetentionInDays: !Ref LogDays
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      Name: !Ref Name
+      StageName: '$default'
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: !Ref Burst
+        ThrottlingRateLimit: !Ref Rate
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, PUT, OPTIONS]
+        AllowHeaders: [content-type, authorization, idempotency-key]
+      Auth:
+        DefaultAuthorizer: SessionJwt
+        Authorizers:
+          SessionJwt:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Ref Issuer
+              audience: [!Ref Audience]
+            AuthorizationScopes: [frostroute.simulate]
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SessionStorage
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['dynamodb:GetItem', 'dynamodb:Query', 'dynamodb:PutItem']
+                Resource: !GetAtt Sessions.Arn
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource: !GetAtt Logs.Arn
+  Handler:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${Name}-api'
+      Role: !GetAtt ExecutionRole.Arn
+      Runtime: nodejs22.x
+      CodeUri: ../backend/artifact/
+      Handler: index.handler
+      MemorySize: !Ref Memory
+      Timeout: !Ref TimeoutSeconds
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref Sessions
+          SESSION_TTL_SECONDS: !Ref SessionSeconds
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+      Events:
+        GEThealth:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/health'
+            Auth: {Authorizer: NONE}
+        POSTsimulations:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations'
+        GETSnapshot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/simulations/{id}'
+        PUTSnapshot:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: PUT
+            Path: '/simulations/{id}'
+        GETvehicles:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/simulations/{id}/vehicles'
+        GETpackages:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/simulations/{id}/packages'
+        POSTpackages:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations/{id}/packages'
+        POSToptimize:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations/{id}/optimize'
+        POSTallocate:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations/{id}/allocate'
+        POSTapplyallocation:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations/{id}/apply-allocation'
+        GETincidents:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/simulations/{id}/incidents'
+        POSTincidents:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: '/simulations/{id}/incidents'
+        GETanalytics:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: GET
+            Path: '/simulations/{id}/analytics'
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}'
+  ApiId:
+    Value: !Ref Api
+  TableName:
+    Value: !Ref Sessions
+  Region:
+    Value: !Ref AWS::Region

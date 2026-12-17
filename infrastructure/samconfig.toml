@@ -1,0 +1,7 @@
+version = 0.1
+[default.global.parameters]
+region = "ap-south-1"
+stack_name = "frostroute-demo"
+[default.deploy.parameters]
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"

@@ -2,7 +2,7 @@
 import { install, plan } from '../algorithms/routeOptimization.js'
 
 const cleared={routeProposals:{},activeRouteComparison:null,algorithmMetrics:null,optimizationStatus:'Ready',replay:null}
-export const routingDefaults={...cleared,roadNetwork:network,optimizationStrategy:'winter',routeVersion:0,
+export const routingDefaults={proposalLog:[],...cleared,roadNetwork:network,optimizationStrategy:'winter',routeVersion:0,
   selectedOptimizationVehicle:null,optimizationHistory:[],zones:{},penalties:assumptions,optimizationSequence:0}
 
 export function invalidate(s) {
@@ -24,7 +24,9 @@ function focus(s,id) {
 function record(s,p,status) {
   const sequence=s.optimizationSequence+1
   const {result,...details}=p
-  const event={...details,coordinates:result?.coordinates,number:sequence,status,at:s.simulationTime}
+  const excludedRoads=s.activeDisruptions.filter(e=>e.kind==='closure'&&p.closures?.includes(e.id))
+    .map(e=>e.id+' ('+e.reason+')')
+  const event={...details,excludedRoads,explored:result?.explored,coordinates:result?.coordinates,number:sequence,status,at:s.simulationTime}
   return {...s,optimizationSequence:sequence,optimizationHistory:[event,...s.optimizationHistory]}
 }
 
@@ -33,7 +35,9 @@ function calculate(s,ids,results=ids.map(id=>plan(s,id))) {
   const routeProposals={...s.routeProposals}
   for(const result of results) routeProposals[result.id]=result
   const id=ids.includes(s.selectedOptimizationVehicle)?s.selectedOptimizationVehicle:ids[0]
-  return focus({...s,routeProposals,optimizationStatus:'Review proposals'},id)
+  const proposalLog=[...s.proposalLog,...results.map(p=>({id:p.id,time:s.simulationTime,feasible:p.feasible,
+    strategy:p.strategy,nodes:p.result?.explored??null,ms:p.result?.ms??null}))]
+  return focus({...s,proposalLog,routeProposals,optimizationStatus:'Review proposals'},id)
 }
 
 function decide(s,ids,accept) {

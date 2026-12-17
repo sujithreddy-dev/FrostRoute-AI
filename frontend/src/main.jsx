@@ -2,11 +2,13 @@
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
-import AppLayout from './layouts/AppLayout'
-import Placeholder from './pages/Placeholder'
-import { routes } from './data/routes'
+
+
+const Analytics=lazy(()=>import('./pages/Analytics'))
+
 import './index.css'
 
+const Insights = lazy(() => import('./pages/Insights'))
 const Management = lazy(() => import('./pages/Management'))
 const Simulator = lazy(() => import('./pages/Simulator'))
 const Optimization = lazy(() => import('./pages/Optimization'))
@@ -26,13 +28,10 @@ createRoot(document.getElementById('root')).render(
           <Route key={path} path={'/'+path} element={<Suspense fallback={<p>Loading operations…</p>}>
             <Management key={path} fleet={path.startsWith('fleet')}/>
           </Suspense>}/>)}
-        <Route element={<AppLayout />}>
-          {routes.filter(route => ['/ai-insights','/analytics'].includes(route.path)).map(route => (
-            <Route key={route.path} path={route.path}
-              element={<Placeholder key={route.path} route={route} />} />
-          ))}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
+        <Route path="/insights" element={<Suspense fallback={<p>Loading insights…</p>}><Insights /></Suspense>} />
+        <Route path="/ai-insights" element={<Navigate to="/insights" replace />} />
+        <Route path="/analytics" element={<Suspense fallback={<p>Loading analytics…</p>}><Analytics /></Suspense>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,

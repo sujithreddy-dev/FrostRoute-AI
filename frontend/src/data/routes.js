@@ -9,6 +9,6 @@ export const routes = [
   { path: '/fleet', label: 'Fleet Management', icon: Truck },
   { path: '/packages', label: 'Package Tracking', icon: PackageSearch },
   { path: '/optimization', label: 'Route Optimization', icon: Route },
-  { path: '/ai-insights', label: 'AI Insights', icon: Brain },
+  { path: '/insights', label: 'AI Insights', icon: Brain },
   { path: '/analytics', label: 'Analytics', icon: ChartColumn },
 ]
