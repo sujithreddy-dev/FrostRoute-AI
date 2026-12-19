@@ -33,6 +33,7 @@
         "cloudformation:DescribeStacks",
         "cloudformation:DescribeStackEvents",
         "cloudformation:DescribeChangeSet",
+        "cloudformation:ListChangeSets",
         "cloudformation:GetTemplate",
         "cloudformation:ListStackResources"
       ],

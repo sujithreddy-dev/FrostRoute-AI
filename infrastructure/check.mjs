@@ -24,6 +24,13 @@ for(const name of [...policies.map(n=>'iam/'+n),'template.yaml','samconfig.toml'
     assert.equal(conditions['aws:RequestedRegion'],'ap-south-1')
     for(const action of stmt.Action){
       assert.match(action,/^[a-z0-9-]+:[A-Za-z0-9]+$/)
+      const control=['cloudformation:ExecuteChangeSet','cloudformation:DeleteStack','cloudformation:DeleteChangeSet']
+      if(control.includes(action))assert.equal(name,'iam/stack-reviewer-policy.json')
+      if(name==='iam/stack-reviewer-policy.json'){
+        assert.equal(stmt.Resource,'arn:aws:cloudformation:ap-south-1:000000000000:stack/frostroute-ai-dev/*')
+        assert.equal(stmt.Condition.Bool['aws:MultiFactorAuthPresent'],'true')
+        assert.match(action,/^cloudformation:(Describe|GetTemplate|List|ExecuteChangeSet|DeleteChangeSet|DeleteStack|CancelUpdateStack|ContinueUpdateRollback)/)
+      }
       if(action.startsWith('iam:')){
         assert.equal(action,'iam:PassRole')
         const developer=name.includes('developer')

@@ -1,0 +1,14 @@
+backend/
+infrastructure/
+docs/
+frontend/screenshots/
+frontend/tests/
+**/node_modules/
+**/dist/
+**/.aws/
+**/.aws-sam/
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx

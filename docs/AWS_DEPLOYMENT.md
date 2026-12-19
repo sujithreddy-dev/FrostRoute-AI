@@ -2,6 +2,8 @@
 
 **Status: local preparation only.** No stack, change set, pool, account upgrade, bucket or hosted endpoint was created. Keep the local demo available. Read [cost safety](AWS_COST_SAFETY.md) and [permission setup](AWS_PERMISSIONS.md) first. Future infrastructure actions below need separate authorization.
 
+Start with the [manual AWS setup guide](AWS_MANUAL_SETUP.md). For the static demo, follow the [Vercel guide](VERCEL_DEMO.md).
+
 ## Local verification
 
 Use Windows PowerShell at the repository root with Node 22.17+, npm, AWS CLI v2 and SAM CLI. Keep the existing named session. Do not initiate login automatically or use root. The identity check prints only a boolean. Stop on failure or an unexpected identity.

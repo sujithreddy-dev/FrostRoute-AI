@@ -70,6 +70,7 @@
         "dynamodb:UpdateTable",
         "dynamodb:DeleteTable",
         "dynamodb:DescribeTimeToLive",
+        "dynamodb:DescribeContinuousBackups",
         "dynamodb:UpdateTimeToLive",
         "dynamodb:TagResource",
         "dynamodb:UntagResource",

@@ -5,13 +5,11 @@ Nothing from this preparation requires cloud cleanup. Do not run destructive act
 1. Return VITE_APP_MODE to local and restart Vite. Sign out of test accounts. Disable new test traffic. Export needed reports before deletion. The stack owns the table and user directory, and deletion loses those records.
 2. For a proposal that has not run, open CloudFormation → Mumbai → Stacks → frostroute-ai-dev → Change sets → select the exact unexecuted proposal → Delete. Remove a REVIEW_IN_PROGRESS shell only if dedicated to this demo. Artifacts can remain even after a failed proposal.
 3. For an update in progress, the reviewer can choose Stack actions → Cancel update where offered. Inspect Events. Allow automatic rollback to finish. For UPDATE_ROLLBACK_FAILED choose Stack actions → Continue update rollback after addressing the failed dependency. Avoid skipping resources. For a completed problematic update, rebuild the last approved source and use the same new review process. For a failed first creation in ROLLBACK_COMPLETE, inspect resources and delete the failed stack before retrying.
-4. Record physical IDs before removal, including the API, pool, domain, client, log group and bucket prefix. The following are future PowerShell checks. The last two commands are for a separately authorized deletion only, if the named profile is explicitly authorized at that time. Otherwise the authorized reviewer uses the Console. Do not change accounts or grant yourself extra rights.
+4. Record physical IDs before removal, including the API, pool, domain, client, log group and bucket prefix. The developer can run these read-only checks. Only the independent reviewer should delete the stack using the [Console instructions](AWS_MANUAL_SETUP.md). Do not change accounts or grant yourself extra rights.
 
 ```powershell
 aws cloudformation list-stack-resources --stack-name frostroute-ai-dev --profile frostroute-dev --region ap-south-1 --no-cli-pager
 aws cloudformation describe-stack-events --stack-name frostroute-ai-dev --query 'StackEvents[].{Resource:LogicalResourceId,Status:ResourceStatus}' --profile frostroute-dev --region ap-south-1 --no-cli-pager
-aws cloudformation delete-stack --stack-name frostroute-ai-dev --profile frostroute-dev --region ap-south-1
-aws cloudformation wait stack-delete-complete --stack-name frostroute-ai-dev --profile frostroute-dev --region ap-south-1
 ```
 
 5. Console equivalent: CloudFormation → Mumbai → Stacks → frostroute-ai-dev → Resources → verify names → Delete → confirm only this stack. Keep both execution roles until deletion completes. If DELETE_FAILED, read Events, resolve the permission or dependency and retry. Do not force-delete without recording retained IDs.
@@ -26,5 +24,5 @@ if ($key -like 'frostroute-ai-dev/*' -and $versionId) {
 }
 ```
 
-8. IAM administrator → User groups → FrostRouteDevelopers → Permissions → detach only FrostRouteDeveloperProposalDev. Under Roles remove dedicated FrostRouteCloudFormationDev and FrostRouteLambdaDev after confirming no remaining dependencies. Under Policies check Entities attached, then delete the three project customer-managed policies only when unused. Preserve the existing developer user, sign-in policy, group and unrelated resources.
+8. IAM administrator → User groups → FrostRouteDevelopers → Permissions → detach only FrostRouteDeveloperProposalDev. Detach FrostRouteStackReviewDev from FrostRouteReviewers and remove that group only if dedicated and unused. Under Roles remove dedicated FrostRouteCloudFormationDev and FrostRouteLambdaDev after confirming no remaining dependencies. Under Policies check Entities attached, then delete the four project customer-managed policies only when unused. Preserve the existing developer user, sign-in policy, group and unrelated resources.
 9. Recheck service usage, credits and delayed charges with the account owner. Do not change billing settings. Report any orphan or unknown charge to the owner rather than assuming stack deletion cleared all usage.
